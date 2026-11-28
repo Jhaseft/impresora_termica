@@ -1,13 +1,12 @@
-# restart.ps1 — Reinicia el agente.
-# Si está instalado como servicio, reinicia el servicio (auto-eleva). Si no,
+# restart.ps1 - Reinicia el agente.
+# Si esta instalado como servicio, reinicia el servicio (auto-eleva). Si no,
 # reinicia el proceso que escucha en el puerto (lo mata y lo vuelve a lanzar).
-# Uso:  powershell -ExecutionPolicy Bypass -File scripts\restart.ps1
 param(
   [string]$ServiceName = "ThermalPrintAgent"
 )
 
 $ErrorActionPreference = 'SilentlyContinue'
-$root = Split-Path -Parent $PSScriptRoot
+$root = $PSScriptRoot
 
 $svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
 if ($svc) {
@@ -30,13 +29,12 @@ $conn = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction Silentl
 if ($conn) { Stop-Process -Id $conn[0].OwningProcess -Force; Write-Host "Proceso en el puerto $port detenido." -ForegroundColor Yellow; Start-Sleep -Seconds 1 }
 
 $exe = $null
-foreach ($c in @((Join-Path $root 'ThermalPrintAgent.exe'), (Join-Path $root 'dist\ThermalPrintAgent.exe'))) {
+foreach ($c in @((Join-Path $root 'ThermalPrintAgent.exe'), (Join-Path $root '..\dist\ThermalPrintAgent.exe'))) {
   if (Test-Path $c) { $exe = $c; break }
 }
 if ($exe) {
   Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -WindowStyle Hidden
   Write-Host "Agente relanzado desde el .exe." -ForegroundColor Green
 } else {
-  Start-Process -FilePath 'node' -ArgumentList 'src/index.js' -WorkingDirectory $root -WindowStyle Hidden
-  Write-Host "Agente relanzado con node (modo dev)." -ForegroundColor Green
+  Write-Host "No se encontro el .exe para relanzar." -ForegroundColor Yellow
 }

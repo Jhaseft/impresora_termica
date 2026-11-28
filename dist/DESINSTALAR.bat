@@ -2,7 +2,6 @@
 title Desinstalar ThermalPrintAgent
 cd /d "%~dp0"
 
-REM Auto-elevar a administrador.
 net session >nul 2>&1
 if %errorlevel% neq 0 (
   echo Pidiendo permisos de administrador...
@@ -10,7 +9,7 @@ if %errorlevel% neq 0 (
   exit /b
 )
 
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\uninstall-service.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0uninstall-service.ps1"
 
 echo.
 echo ============================================================

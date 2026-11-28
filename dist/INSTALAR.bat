@@ -10,7 +10,7 @@ if %errorlevel% neq 0 (
   exit /b
 )
 
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\install-service.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install-service.ps1"
 
 echo.
 echo ============================================================

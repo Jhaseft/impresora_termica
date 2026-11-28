@@ -1,10 +1,9 @@
 # info.ps1 - Diagnostico del agente de impresion.
 # Muestra: si esta escuchando, su /status, el servicio/autostart, la config y
 # las impresoras de Windows. No cambia nada; solo informa.
-# Uso:  powershell -ExecutionPolicy Bypass -File scripts\info.ps1
 
 $ErrorActionPreference = 'SilentlyContinue'
-$root = Split-Path -Parent $PSScriptRoot
+$root = $PSScriptRoot
 $cfgPath = Join-Path $root 'agent.config.json'
 
 function Section($t) { Write-Host ""; Write-Host "=== $t ===" -ForegroundColor Cyan }

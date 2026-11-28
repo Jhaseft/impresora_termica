@@ -1,9 +1,7 @@
-# install-service.ps1 — Instala el agente como SERVICIO de Windows con NSSM.
+# install-service.ps1 - Instala el agente como SERVICIO de Windows con NSSM.
 # El servicio corre invisible, arranca con la PC (antes del login) y se reinicia
-# solo si se cae. Requiere permisos de administrador (se auto-eleva).
-#
-# Uso:  powershell -ExecutionPolicy Bypass -File scripts\install-service.ps1
-#   opcional:  -ExePath "C:\ruta\ThermalPrintAgent.exe"
+# solo si se cae. Requiere administrador (se auto-eleva).
+# El .exe, la config y los logs viven en ESTA carpeta (la del kit).
 param(
   [string]$ExePath = "",
   [string]$ServiceName = "ThermalPrintAgent"
@@ -21,16 +19,16 @@ if (-not $isAdmin) {
   exit
 }
 
-$root = Split-Path -Parent $PSScriptRoot
+$root = $PSScriptRoot
 
-# --- Resolver el .exe (kit: junto a este script | dev: en dist\) ---
+# --- Resolver el .exe (kit: junto a este script | dev: en ..\dist\) ---
 if (-not $ExePath) {
-  foreach ($c in @((Join-Path $root 'ThermalPrintAgent.exe'), (Join-Path $root 'dist\ThermalPrintAgent.exe'))) {
+  foreach ($c in @((Join-Path $root 'ThermalPrintAgent.exe'), (Join-Path $root '..\dist\ThermalPrintAgent.exe'))) {
     if (Test-Path $c) { $ExePath = $c; break }
   }
 }
 if (-not $ExePath -or -not (Test-Path $ExePath)) {
-  Write-Host "No se encontro ThermalPrintAgent.exe junto a este kit ni en dist\." -ForegroundColor Red
+  Write-Host "No se encontro ThermalPrintAgent.exe junto a este kit." -ForegroundColor Red
   Write-Host "Copia el .exe a esta carpeta (o compilalo con: npm run build)." -ForegroundColor Yellow
   pause
   exit 1
@@ -58,7 +56,8 @@ function Resolve-Nssm {
     return $local
   } catch {
     Write-Host "No se pudo descargar NSSM: $($_.Exception.Message)" -ForegroundColor Red
-    Write-Host "Descargalo manual de https://nssm.cc/download y pon nssm.exe en la carpeta scripts\." -ForegroundColor Yellow
+    Write-Host "Descargalo manual de https://nssm.cc/download y pon nssm.exe en esta carpeta." -ForegroundColor Yellow
+    pause
     exit 1
   }
 }
@@ -77,7 +76,6 @@ if ($exists) {
 & $nssm set $ServiceName Start SERVICE_AUTO_START
 & $nssm set $ServiceName DisplayName "Thermal Print Agent"
 & $nssm set $ServiceName Description "Agente local de impresion termica ESC/POS (punto de venta)."
-# Reinicio automatico si se cae.
 & $nssm set $ServiceName AppExit Default Restart
 & $nssm start $ServiceName
 
@@ -85,4 +83,4 @@ Start-Sleep -Seconds 1
 $svc = Get-Service -Name $ServiceName
 Write-Host ""
 Write-Host "Servicio '$ServiceName' instalado y $($svc.Status)." -ForegroundColor Green
-Write-Host "Arrancara solo con Windows. Verifica con: scripts\info.ps1" -ForegroundColor Green
+Write-Host "Arrancara solo con Windows. Verifica con VER-ESTADO.bat" -ForegroundColor Green

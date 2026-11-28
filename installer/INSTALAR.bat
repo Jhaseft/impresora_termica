@@ -1,8 +1,8 @@
 @echo off
-title Desinstalar ThermalPrintAgent
+title Instalar ThermalPrintAgent
 cd /d "%~dp0"
 
-REM Auto-elevar a administrador.
+REM Auto-elevar a administrador (sale el UAC; acepta y listo).
 net session >nul 2>&1
 if %errorlevel% neq 0 (
   echo Pidiendo permisos de administrador...
@@ -10,11 +10,11 @@ if %errorlevel% neq 0 (
   exit /b
 )
 
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0scripts\uninstall-service.ps1"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0install-service.ps1"
 
 echo.
 echo ============================================================
-echo  Desinstalado. El agente ya no arranca con Windows.
-echo  Puedes borrar esta carpeta si quieres.
+echo  Instalacion terminada. El agente queda corriendo invisible
+echo  y arranca solo con Windows. Puedes cerrar esta ventana.
 echo ============================================================
 pause

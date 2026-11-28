@@ -1,6 +1,5 @@
-# uninstall-service.ps1 — Detiene y elimina el servicio del agente.
+# uninstall-service.ps1 - Detiene y elimina el servicio del agente.
 # Requiere administrador (se auto-eleva).
-# Uso:  powershell -ExecutionPolicy Bypass -File scripts\uninstall-service.ps1
 param(
   [string]$ServiceName = "ThermalPrintAgent"
 )
@@ -16,7 +15,6 @@ if (-not $isAdmin) {
 $svc = Get-Service -Name $ServiceName -ErrorAction SilentlyContinue
 if (-not $svc) { Write-Host "El servicio '$ServiceName' no existe." -ForegroundColor Yellow; exit }
 
-# Resolver nssm (PATH o scripts\nssm.exe); si no, usar sc.exe.
 $nssm = (Get-Command nssm -ErrorAction SilentlyContinue).Source
 if (-not $nssm) { $local = Join-Path $PSScriptRoot 'nssm.exe'; if (Test-Path $local) { $nssm = $local } }
 
