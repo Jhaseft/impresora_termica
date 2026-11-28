@@ -1,0 +1,28 @@
+# Dependencias (NO se suben; se instalan con npm install)
+node_modules/
+
+# Config LOCAL del dev con tu token (NO subir). El template se versiona en
+# agent.config.example.json y en dist/agent.config.json.
+/agent.config.json
+
+# Artefactos de runtime (se generan solos en cada PC)
+logs/
+**/logs/
+*.log
+rawprint.exe
+**/rawprint.exe
+
+# Archivos de prueba generados
+test-*.json
+**/test-*.json
+
+# SO / editor
+Thumbs.db
+.DS_Store
+.vscode/
+
+# NOTA: dist/ SÍ se versiona a propósito (es el kit listo: .exe + .bat + scripts
+# + config template). Así el deploy es: clonar -> editar dist/agent.config.json
+# -> doble clic dist/INSTALAR.bat. Si prefieres no subir el .exe (pesa ~45 MB),
+# usa GitHub Releases y descomenta la línea de abajo:
+# dist/

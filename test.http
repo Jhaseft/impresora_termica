@@ -1,0 +1,85 @@
+### Estado del agente (lista impresoras instaladas)
+GET http://127.0.0.1:9100/status
+
+### Imprimir VENTA (NOTA DE PEDIDO) en la ZKP8008 (usb-printer)
+POST http://127.0.0.1:9100/print
+Content-Type: application/json
+
+{
+  "format": "venta",
+  "paperSize": "80",
+  "copies": 1,
+  "openDrawer": false,
+  "target": { "mode": "usb-printer", "name": "ZKP8008" },
+  "company": {
+    "name": "OKTAVA",
+    "owner": "HUGUIER LEE SANCHEZ DEL CASTILLO",
+    "taxId": "679490034",
+    "phone": "77958109",
+    "locality": "Sacaba - Bolivia",
+    "address": ["AV VILLAZON KM 8 FRENTE A LA UDABOL AL COSTADO DE LA PASARELA"],
+    "logoBase64": null
+  },
+  "receiptTitle": "NOTA DE PEDIDO",
+  "receiptFooter": "Gracias por su compra",
+  "ticket": {
+    "numero": 19332,
+    "pedido": 19,
+    "fecha": "2026-11-12 14:13:09",
+    "tipo": "LOCAL",
+    "cajero": "ANDRES",
+    "cliente": "CONTROL TRIBUTARIO",
+    "clienteDoc": "99002",
+    "metodoPago": "EFECTIVO",
+    "items": [
+      { "codigo": "101353", "nombre": "FANTA (190 ML)", "cantidad": 2, "precio": 3.00, "descuento": 0.00, "subtotal": 6.00 },
+      { "codigo": "101354", "nombre": "HAMBURGUESA ESPECIAL CON PAPAS FRITAS Y ENSALADA", "cantidad": 1, "precio": 25.00, "descuento": 2.00, "subtotal": 23.00 }
+    ],
+    "subtotal": 31.00,
+    "descuento": 2.00,
+    "total": 29.00,
+    "cambio": 1.00,
+    "pagos": [ { "label": "EFECTIVO", "amount": 30.00 } ],
+    "son": "Veintinueve 00/100 Bs."
+  }
+}
+
+### Imprimir COMANDA (cocina)
+POST http://127.0.0.1:9100/print
+Content-Type: application/json
+
+{
+  "format": "comanda",
+  "paperSize": "80",
+  "copies": 1,
+  "target": { "mode": "usb-printer", "name": "ZKP8008" },
+  "company": { "name": "OKTAVA", "locality": "Sacaba - Bolivia" },
+  "ticket": {
+    "numero": 19,
+    "fecha": "12-11-2026 14:13:09",
+    "tipo": "LOCAL",
+    "items": [
+      { "nombre": "FANTA (190 ML)", "cantidad": 2, "precio": 3.00, "total": 6.00 },
+      { "nombre": "HAMBURGUESA ESPECIAL CON PAPAS", "cantidad": 1, "precio": 25.00, "total": 25.00 }
+    ]
+  }
+}
+
+### Imprimir en 58mm (ancho 32)
+POST http://127.0.0.1:9100/print
+Content-Type: application/json
+
+{
+  "format": "venta",
+  "paperSize": "58",
+  "target": { "mode": "usb-printer", "name": "ZKP8008" },
+  "company": { "name": "OKTAVA", "taxId": "679490034", "locality": "Sacaba - Bolivia" },
+  "receiptTitle": "NOTA DE PEDIDO",
+  "ticket": {
+    "numero": 19333, "pedido": 20, "fecha": "2026-11-12 14:20:00", "tipo": "PARA LLEVAR",
+    "cajero": "ANDRES", "cliente": "S/N", "clienteDoc": null, "metodoPago": "EFECTIVO",
+    "items": [ { "nombre": "FANTA (190 ML)", "cantidad": 1, "precio": 3.00, "descuento": 0, "subtotal": 3.00 } ],
+    "subtotal": 3.00, "descuento": 0.00, "total": 3.00, "cambio": 0.00,
+    "pagos": [ { "label": "EFECTIVO", "amount": 3.00 } ], "son": "Tres 00/100 Bs."
+  }
+}

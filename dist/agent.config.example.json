@@ -1,0 +1,23 @@
+{
+  "port": 9100,
+  "allowOrigins": ["*"],
+  "paperSize": "80",
+  "openDrawer": false,
+
+  "station": {
+    "token": "",
+    "name": "Caja1"
+  },
+
+  "cloud": {
+    "enabled": false,
+    "registerUrl": "http://TU-SISTEMA:8000/api/print-agents/heartbeat",
+    "intervalSeconds": 30
+  },
+
+  "defaultPrinter": "venta",
+  "printers": [
+    { "name": "venta",   "mode": "usb-printer", "os": "NOMBRE_IMPRESORA_EN_WINDOWS" },
+    { "name": "comanda", "mode": "usb-printer", "os": "NOMBRE_IMPRESORA_EN_WINDOWS" }
+  ]
+}

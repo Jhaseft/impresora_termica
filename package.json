@@ -1,0 +1,26 @@
+{
+  "name": "thermal-print-agent",
+  "version": "1.0.0",
+  "description": "Agente local de impresion termica ESC/POS (usb-printer / network / usb-raw) para punto de venta Windows",
+  "main": "src/index.js",
+  "bin": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "build": "pkg . --targets node22-win-x64 --output dist/ThermalPrintAgent.exe",
+    "postbuild": "node scripts/copy-assets.js"
+  },
+  "pkg": {
+    "assets": [
+      "assets/**/*"
+    ],
+    "scripts": []
+  },
+  "optionalDependencies": {
+    "usb": "^2.14.0"
+  },
+  "devDependencies": {
+    "@yao-pkg/pkg": "^6.3.0"
+  },
+  "author": "",
+  "license": "MIT"
+}
