@@ -14,12 +14,13 @@ Diseñado para la **ZKTeco ZKP8008**, pero sirve con cualquier clon ESC/POS.
 4. [Modos de conexión](#modos-de-conexión)
 5. [Configuración (`agent.config.json`)](#configuración-agentconfigjson)
 6. [Correr en desarrollo](#correr-en-desarrollo)
-7. [Empaquetar a `.exe`](#empaquetar-a-exe)
-8. [Instalar como servicio (NSSM)](#instalar-como-servicio-nssm)
-9. [Scripts de administración](#scripts-de-administración)
-10. [Contrato HTTP](#contrato-http)
-11. [Integración con el sistema (heartbeat)](#integración-con-el-sistema-heartbeat)
-12. [Instalar en una PC (cero código, doble clic)](#instalar-en-una-pc-cero-código-doble-clic)
+7. [Estructura del proyecto](#estructura-del-proyecto)
+8. [Empaquetar a `.exe`](#empaquetar-a-exe)
+9. [Instalar como servicio (NSSM)](#instalar-como-servicio-nssm)
+10. [Administración (todo doble clic en el kit)](#administración-todo-doble-clic-en-el-kit)
+11. [Contrato HTTP](#contrato-http)
+12. [Integración con el sistema (heartbeat)](#integración-con-el-sistema-heartbeat)
+13. [Instalar en una PC (cero código, doble clic)](#instalar-en-una-pc-cero-código-doble-clic)
 13. [Logs](#logs)
 
 ---
@@ -81,7 +82,7 @@ Cada impresora **lógica** de `printers[]` apunta a una impresora física por un
 
 ### Cómo obtener el `os` (nombre de la impresora en Windows)
 Es el nombre EXACTO que aparece en Windows. Lo sacas con cualquiera de:
-- `powershell -ExecutionPolicy Bypass -File scripts\printers.ps1`
+- Doble clic en `VER-ESTADO.bat` (lista las impresoras al final) o corre `printers.ps1`.
 - PowerShell: `Get-Printer | Select-Object Name`
 - Configuración → Bluetooth y dispositivos → Impresoras y escáneres
 - Con el agente corriendo: `GET http://127.0.0.1:9100/status` → array `osPrinters`
@@ -176,6 +177,23 @@ Invoke-RestMethod -Uri http://127.0.0.1:9100/print -Method Post -ContentType 'ap
 
 ---
 
+## Estructura del proyecto
+
+```
+src/                     código del agente (lo que se empaqueta en el .exe)
+  server.js              servidor HTTP (/status, /print, CORS)
+  escpos/                builder.js (bytes ESC/POS) + render.js (layout venta/comanda)
+  transports/            usb-printer | network | usb-raw
+  station.js cloud.js config.js printers.js autostart.js tray.js logger.js
+installer/               PLANTILLAS de despliegue: los .bat + los .ps1
+scripts/                 solo build/dev: copy-assets.js (postbuild), preview.js
+agent.config.example.json  template de config (sin token)
+dist/                    SALIDA generada por "npm run build" = el KIT listo
+```
+Regla: `src/` = agente, `installer/` = cómo se instala, `scripts/` = build, `dist/` = salida.
+
+---
+
 ## Empaquetar a `.exe`
 
 ```powershell
@@ -196,13 +214,9 @@ Queda en `dist\ThermalPrintAgent.exe`. Al lado debe ir el `agent.config.json`.
 **Servicio de Windows**: corre **invisible**, arranca con la PC **antes del login** y **se
 reinicia solo si se cae**. Es la forma recomendada en producción.
 
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\install-service.ps1
-```
-
-El script se auto-eleva a administrador, **descarga NSSM solo** si no lo tienes, crea el
-servicio `ThermalPrintAgent`, lo pone en arranque automático con auto-reinicio y lo inicia.
-Luego verifica con `scripts\info.ps1`.
+En el **kit** (`dist/`) solo tienes que hacer **doble clic en `INSTALAR.bat`** (acepta el UAC).
+Por dentro corre `install-service.ps1`, que se auto-eleva, **descarga NSSM solo** si no lo
+tienes, crea el servicio `ThermalPrintAgent` con auto-reinicio y lo inicia.
 
 > Alternativa sin servicio (invisible) para autostart: un `.vbs` que lo lance oculto
 > `CreateObject("WScript.Shell").Run """C:\ruta\ThermalPrintAgent.exe""", 0, False` en `HKCU\Run`.
@@ -213,17 +227,19 @@ con menú **Estado · Abrir config · Reiniciar · Salir**.
 
 ---
 
-## Scripts de administración
+## Administración (todo doble clic en el kit)
 
-En `scripts\` (córrelos con `powershell -ExecutionPolicy Bypass -File scripts\<archivo>`):
+En `dist/` (o la carpeta copiada a la caja):
 
-| Script | Qué hace |
-|---|---|
-| `info.ps1` | Diagnóstico: si escucha, `/status`, servicio/autostart, config e impresoras de Windows. |
-| `printers.ps1` | Lista los nombres de impresoras de Windows (para el campo `os`). |
-| `install-service.ps1` | Instala el agente como servicio NSSM (auto-eleva, baja NSSM, auto-reinicio). |
-| `uninstall-service.ps1` | Detiene y elimina el servicio. |
-| `restart.ps1` | Reinicia (el servicio si existe; si no, el proceso del puerto). |
+| Doble clic | Qué hace | (motor) |
+|---|---|---|
+| `INSTALAR.bat` | Instala el servicio (invisible + autostart + auto-reinicio). | `install-service.ps1` |
+| `DESINSTALAR.bat` | Quita el servicio. | `uninstall-service.ps1` |
+| `VER-ESTADO.bat` | Diagnóstico: si escucha, `/status`, servicio, config e impresoras. | `info.ps1` |
+| `REINICIAR.bat` | Reinicia el agente. | `restart.ps1` |
+
+Los `.ps1` son el motor de cada `.bat` (puedes correrlos sueltos si quieres). `printers.ps1`
+lista los nombres de impresoras para el campo `os`.
 
 ---
 
@@ -297,19 +313,20 @@ genera un **token** → pégalo en `station.token` y pon `cloud.enabled: true` c
 
 No hace falta instalar Node ni escribir comandos. El `.exe` ya trae Node adentro.
 
-### El "kit" que llevas a cada caja (una carpeta)
+### El "kit" que llevas a cada caja = la carpeta `dist/` (todo plano)
 ```
-ThermalPrintAgent.exe      <- el agente
-agent.config.json          <- tu config (token + os)
-INSTALAR.bat               <- doble clic: instala todo (servicio invisible)
-DESINSTALAR.bat            <- doble clic: lo quita del sistema
-VER-ESTADO.bat             <- doble clic: estado, impresoras y logs
-REINICIAR.bat              <- doble clic: lo reinicia
-scripts\                   <- los .ps1 que usan los .bat (incluir)
-nssm.exe (opcional)        <- ponlo en scripts\ para instalar sin internet
+dist/
+  ThermalPrintAgent.exe      <- el agente
+  agent.config.json          <- tu config (token + os) — se edita por PC
+  INSTALAR.bat               <- doble clic: instala todo (servicio invisible)
+  DESINSTALAR.bat            <- doble clic: lo quita del sistema
+  VER-ESTADO.bat             <- doble clic: estado, impresoras y logs
+  REINICIAR.bat              <- doble clic: lo reinicia
+  *.ps1                      <- el motor de los .bat (incluidos)
+  nssm.exe (opcional)        <- ponlo aquí para instalar sin internet
 ```
-> Lo armas una sola vez en tu PC de desarrollo con `npm run build` (queda en `dist\`) y
-> copias esos archivos + `scripts\` + los `.bat` a una carpeta. Eso es lo que llevas a cada PC.
+> `npm run build` arma esta carpeta `dist/` completa (el `.exe` + config + `.bat` + `.ps1`).
+> Es lo único que copias/clonas a cada PC.
 
 ### Pasos en la PC
 1. **Copia la carpeta** del kit a la PC (USB/red).
