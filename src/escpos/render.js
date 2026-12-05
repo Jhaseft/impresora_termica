@@ -88,6 +88,9 @@ function renderVenta(payload, width) {
   if (t.metodoPago) b.line('Metodo pago: ' + t.metodoPago);
   if (t.pedido != null) b.line('N Pedido: ' + t.pedido);
   if (t.tipo) b.line('Tipo: ' + t.tipo);
+  if (t.nota) {
+    for (const ln of wrap('Obs: ' + t.nota, width)) b.line(ln);
+  }
   b.line(hr(width));
 
   for (const it of (t.items || [])) {
@@ -152,6 +155,12 @@ function renderComanda(payload, width) {
     const right = `${money(it.precio)}  ${money(it.total)}`;
     b.line(leftRight(left, right, width));
     for (const ln of lines) b.line('     ' + ln);
+  }
+
+  if (t.nota) {
+    b.line(hr(width));
+    b.bold(true).line('OBSERVACIONES:').bold(false);
+    for (const ln of wrap(t.nota, width)) b.line(ln);
   }
 
   b.cut();
