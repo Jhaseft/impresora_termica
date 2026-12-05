@@ -29,9 +29,8 @@ if (fs.existsSync(installer)) {
   }
 }
 
-// Config template (sin token) + README.
-copy(path.join(root, 'agent.config.example.json'), path.join(dist, 'agent.config.json'));
+// Config: solo el template versionable (sin token). El agent.config.json real NO
+// se versiona (se edita por caja) para que `git pull` no choque con el token local.
 copy(path.join(root, 'agent.config.example.json'), path.join(dist, 'agent.config.example.json'));
-copy(path.join(root, 'README.md'), path.join(dist, 'README.md'));
 
 console.log('Kit listo en dist/.');

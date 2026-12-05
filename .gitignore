@@ -1,9 +1,17 @@
 # Dependencias (NO se suben; se instalan con npm install)
 node_modules/
 
-# Config LOCAL del dev con tu token (NO subir). El template se versiona en
-# agent.config.example.json y en dist/agent.config.json.
+# Config LOCAL con token (NO subir). El template versionable es agent.config.example.json.
+# dist/agent.config.json NO se versiona: se edita por caja y rastrearlo rompe `git pull`.
 /agent.config.json
+dist/agent.config.json
+
+# dist/README.md se regenera y cambia por fin de línea -> conflictos en git pull. No versionar.
+dist/README.md
+
+# NSSM descargado en la caja (no versionar).
+dist/nssm.exe
+**/nssm.exe
 
 # Artefactos de runtime (se generan solos en cada PC)
 logs/
